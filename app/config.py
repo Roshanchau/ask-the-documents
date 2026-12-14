@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     documents_dir: Path = Path("documents")
     model_cache_dir: Path = Path(".cache/models")
     vector_cache_dir: Path = Path(".cache/vectors")
+    answer_cache_path: Path = Path(".cache/answers.sqlite3")
 
     # Embeddings
     embedding_model: str = "intfloat/multilingual-e5-small"
@@ -29,7 +30,7 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
     llm_max_retries: int = Field(default=3, ge=0)
 
-    @field_validator("documents_dir", "model_cache_dir", "vector_cache_dir")
+    @field_validator("documents_dir", "model_cache_dir", "vector_cache_dir", "answer_cache_path")
     @classmethod
     def _resolve_from_root(cls, path: Path) -> Path:
         return path if path.is_absolute() else PROJECT_ROOT / path

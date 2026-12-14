@@ -1,8 +1,10 @@
 """Answer generation with the Groq API, constrained to the LLMAnswer JSON schema."""
 
+import groq
 from groq import AsyncGroq
+from pydantic import ValidationError
 
-from app.domain import LLMAnswer
+from app.domain import AnswerGenerationError, LLMAnswer
 
 _RESPONSE_FORMAT = {
     "type": "json_schema",
@@ -34,11 +36,17 @@ class GroqAnswerGenerator:
         self._reasoning_effort = reasoning_effort
 
     async def generate(self, messages: list[dict[str, str]]) -> LLMAnswer:
-        response = await self._client.chat.completions.create(
-            model=self._model,
-            messages=messages,
-            response_format=_RESPONSE_FORMAT,
-            reasoning_effort=self._reasoning_effort,
-        )
+        try:
+            response = await self._client.chat.completions.create(
+                model=self._model,
+                messages=messages,
+                response_format=_RESPONSE_FORMAT,
+                reasoning_effort=self._reasoning_effort,
+            )
+        except groq.APIError as exc:  # status errors, timeouts, connection errors
+            raise AnswerGenerationError(f"Groq request failed: {type(exc).__name__}") from exc
         # Validate anyway: defence in depth if the provider ever relaxes the schema.
-        return LLMAnswer.model_validate_json(response.choices[0].message.content or "")
+        try:
+            return LLMAnswer.model_validate_json(response.choices[0].message.content or "")
+        except ValidationError as exc:
+            raise AnswerGenerationError("Groq answer did not match the schema") from exc

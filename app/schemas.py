@@ -1,12 +1,20 @@
 """The /ask API contract. Field names match the task brief exactly."""
 
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 MAX_SOURCES = 5
+MAX_QUESTION_CHARS = 1000
+
+Question = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_QUESTION_CHARS)
+]
 
 
 class AskRequest(BaseModel):
-    question: str = Field(min_length=1)
+    # Unknown fields are ignored, not rejected: a client sending extras still works.
+    question: Question
 
 
 class Source(BaseModel):

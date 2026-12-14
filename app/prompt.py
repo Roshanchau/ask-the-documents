@@ -1,8 +1,6 @@
 """The system prompt and the message layout sent to the LLM."""
 
 from collections.abc import Sequence
-from html import escape
-
 from app.domain import Chunk
 
 SYSTEM_PROMPT = """You answer shoppers' questions for the Tavor Trail Gear help centre.
@@ -22,14 +20,23 @@ used_chunk_ids list.
 copied exactly."""
 
 
+def _escape(text: str) -> str:
+    """Neutralise markup: without '<' no tag can be opened or closed."""
+    return text.replace("&", "&amp;").replace("<", "&lt;")
+
+
+def _escape_attribute(text: str) -> str:
+    return _escape(text).replace('"', "&quot;")
+
+
 def build_messages(question: str, chunks: Sequence[Chunk]) -> list[dict[str, str]]:
     """Chunks best first. Text is XML-escaped so it cannot close or open our tags."""
     documents = "\n".join(
-        f'<chunk id="{escape(c.id)}">\n{escape(c.text, quote=False)}\n</chunk>' for c in chunks
+        f'<chunk id="{_escape_attribute(c.id)}">\n{_escape(c.text)}\n</chunk>' for c in chunks
     )
     user = (
         f"<documents>\n{documents}\n</documents>\n\n"
-        f"<question>\n{escape(question, quote=False)}\n</question>"
+        f"<question>\n{_escape(question)}\n</question>"
     )
     return [
         {"role": "system", "content": SYSTEM_PROMPT},

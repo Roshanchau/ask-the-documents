@@ -6,6 +6,7 @@ from typing import Protocol
 import numpy as np
 
 from app.domain import Chunk, LLMAnswer
+from app.schemas import AskResponse
 
 
 class Retriever(Protocol):
@@ -32,3 +33,7 @@ class AnswerGenerator(Protocol):
     """Turns chat messages into a schema-valid LLMAnswer."""
 
     async def generate(self, messages: list[dict[str, str]]) -> LLMAnswer: ...
+
+
+class QuestionAnswerer(Protocol):
+    async def answer(self, question: str) -> AskResponse: ...

@@ -1,0 +1,65 @@
+"""Composition root: builds the app's components from settings."""
+
+import json
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+import numpy as np
+
+from app.answer_cache import AnswerCache, fingerprint
+from app.config import Settings
+from app.domain import Chunk, LLMAnswer
+from app.embeddings import E5Embedder
+from app.ingest import load_chunks
+from app.interfaces import Embedder, QuestionAnswerer
+from app.llm import GroqAnswerGenerator
+from app.pipeline import QAPipeline
+from app.prompt import SYSTEM_PROMPT
+from app.retrieval import HybridRetriever
+from app.vector_cache import VectorCache
+
+RETRIEVAL_TOP_K = 8
+
+
+@dataclass(frozen=True)
+class Services:
+    answerer: QuestionAnswerer
+    cache: AnswerCache
+
+
+async def build_services(settings: Settings) -> Services:
+    chunks = load_chunks(settings.documents_dir)
+    if not chunks:
+        raise RuntimeError(f"No .md documents found in {settings.documents_dir}")
+
+    embedder = E5Embedder(settings.embedding_model, settings.embedding_dim, settings.model_cache_dir)
+    vectors, corpus_key = await _load_or_embed(chunks, embedder, VectorCache(settings.vector_cache_dir))
+    generator = GroqAnswerGenerator(
+        api_key=settings.groq_api_key.get_secret_value(),
+        model=settings.llm_model,
+        reasoning_effort=settings.llm_reasoning_effort,
+        timeout_seconds=settings.llm_timeout_seconds,
+        max_retries=settings.llm_max_retries,
+    )
+    answerer = QAPipeline(HybridRetriever(chunks, vectors, embedder, top_k=RETRIEVAL_TOP_K), generator)
+
+    answers_fingerprint = fingerprint(
+        documents_and_embeddings=corpus_key,  # chunk text + embedding model + dimension
+        llm_model=settings.llm_model,
+        reasoning_effort=settings.llm_reasoning_effort,
+        system_prompt=SYSTEM_PROMPT,
+        answer_schema=json.dumps(LLMAnswer.model_json_schema(), sort_keys=True),
+    )
+    return Services(answerer, AnswerCache(settings.answer_cache_path, answers_fingerprint))
+
+
+async def _load_or_embed(
+    chunks: Sequence[Chunk], embedder: Embedder, cache: VectorCache
+) -> tuple[np.ndarray, str]:
+    texts = [c.text for c in chunks]
+    key = cache.key(texts, embedder.model_name, embedder.dim)
+    vectors = cache.load(key, (len(texts), embedder.dim))
+    if vectors is None:
+        vectors = await embedder.embed_passages(texts)
+        cache.save(key, vectors)
+    return vectors, key

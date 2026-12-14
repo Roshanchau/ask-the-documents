@@ -30,3 +30,7 @@ class LLMAnswer(BaseModel):
     answerable: bool           # decided first: the schema fixes the generation order
     answer: str
     used_chunk_ids: list[str]  # ids of the <chunk> elements the answer relies on
+
+
+class AnswerGenerationError(Exception):
+    """The LLM could not produce a valid answer (network, rate limit, bad output...)."""

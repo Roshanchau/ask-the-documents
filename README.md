@@ -103,14 +103,26 @@ return 503). Input is validated (1–1000 characters).
 From `python -m evals.run_evals` (Groq `openai/gpt-oss-20b`, 2026-12-14). Full report:
 [evals/results.md](evals/results.md).
 
-| ID | Question | System's answer | Source | Correct |
-|---|---|---|---|---|
-| q1 | How much does standard delivery cost, and from what order value is it free? | Standard delivery costs 25 NIS and is free for orders above 349 NIS. | en_02_shipping_policy.md | ✅ |
-| q2 | I am a Summit Club member. How many days do I have to return an item? | You have 30 days to return an item as a Summit Club member. | en_03_returns_and_refunds.md | ✅ |
-| q3 | מה שעות הפתיחה של הסניף בבאר שבע ביום שלישי? | באר שבע פותח בימים ראשון עד חמישי בין 9:30 ל‑19:00. | he_01_branches_and_pickup.md | ✅ |
-| q4 | כמה עולה להשכיר אוהל זוגי ליום, ומה תקופת ההשכרה המינימלית? | 60 ₪ ליום, ומינימום של 2 ימים. | he_04_gear_rental.md | ✅ |
-| q5 | How much does it cost to replace a zipper at the repair lab? | It costs 90 ₪ to replace a zipper at the repair lab. | he_03_repair_lab.md | ✅ |
-| q6 | What is the purchase price of the Ridgeline Aravah 2 tent? | The documents do not contain the answer to this question. (`answerable: false`) | — | ✅ |
+| Metric | What it checks | Score |
+|---|---|---|
+| retrieval | the expected document is among the 8 retrieved chunks | 5/5 |
+| source | the expected document is among the cited sources (q6: nothing is cited) | 6/6 |
+| answer | every number of the expected answer is in the answer | 5/5 |
+| answerable | the `answerable` flag is correct | 6/6 |
+| language | the answer is in the question's language | 6/6 |
+| **all checks** | | **6/6** |
+
+Retrieval and answer don't apply to q6, which has no answer in the documents. "Retrieval
+rank" is where the first chunk from the expected document came in the 8 retrieved chunks.
+
+| ID | Question | System's answer | Source | Retrieval rank | Correct |
+|---|---|---|---|---|---|
+| q1 | How much does standard delivery cost, and from what order value is it free? | Standard delivery costs 25 NIS and is free for orders above 349 NIS. | en_02_shipping_policy.md | 2 | ✅ |
+| q2 | I am a Summit Club member. How many days do I have to return an item? | You have 30 days to return an item as a Summit Club member. | en_03_returns_and_refunds.md | 1 | ✅ |
+| q3 | מה שעות הפתיחה של הסניף בבאר שבע ביום שלישי? | באר שבע פותח בימים ראשון עד חמישי בין 9:30 ל‑19:00. | he_01_branches_and_pickup.md | 1 | ✅ |
+| q4 | כמה עולה להשכיר אוהל זוגי ליום, ומה תקופת ההשכרה המינימלית? | 60 ₪ ליום, ומינימום של 2 ימים. | he_04_gear_rental.md | 1 | ✅ |
+| q5 | How much does it cost to replace a zipper at the repair lab? | It costs 90 ₪ to replace a zipper at the repair lab. | he_03_repair_lab.md | 6 | ✅ |
+| q6 | What is the purchase price of the Ridgeline Aravah 2 tent? | The documents do not contain the answer to this question. (`answerable: false`) | — | — | ✅ |
 
 **6/6 in this run, but q6 is not yet reliable:** in earlier runs the model failed to produce
 valid JSON when refusing (4 failed attempts before this pass), which the API reports as a 503.

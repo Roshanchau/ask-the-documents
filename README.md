@@ -141,6 +141,23 @@ expected answer present, correct `answerable` flag, and answer in the question's
   requires deleting `.cache/answers.sqlite3`.
 - **One LLM provider.** A fallback provider (e.g. Gemini) on rate limits or outages would make
   the service more resilient.
+  
+  ## Further improvements
+
+- **Reranking:** rerank the top 20 chunks with a multilingual cross-encoder
+  (e.g. `bge-reranker-v2-m3`) and compare before/after with the eval.
+- **Restrict cited ids in the schema:** make `used_chunk_ids` an enum of the 8 retrieved
+  ids, so the model cannot cite anything else.
+- **Fallback LLM:** use Gemini when Groq is rate-limited or down (only if `GEMINI_API_KEY` is set).
+- **Health check:** a `GET /health` endpoint and a Docker `HEALTHCHECK`.
+- **Faster container start:** embed the documents during the Docker build, not at startup.
+- **Better evaluation:** more questions of my own, several runs per question with a pass
+  rate, and an LLM judge for answers without numbers.
+- **CI:** run `pytest` on every push with GitHub Actions.
+- **Cache:** include retrieval settings (top-k, reserved places) in the cache fingerprint.
+- **Protect the free tier:** rate-limit `/ask` per client.
+- **Observability:** log latency per step (retrieval, LLM) and token usage.
+- **Multiple stores:** separate documents per Shopify store, reloaded when they change.
 
 ## Time spent
 

@@ -7,7 +7,7 @@ Usage:
 import argparse
 from pathlib import Path
 
-from app.ingest import load_chunks
+from app.chunking.ingest import load_chunks
 
 
 def main() -> None:

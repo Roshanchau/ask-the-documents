@@ -5,8 +5,8 @@ from typing import Protocol
 
 import numpy as np
 
-from app.domain import Chunk, LLMAnswer
-from app.schemas import AskResponse
+from app.domain.models import Chunk, LLMAnswer
+from app.api.schemas import AskResponse
 
 
 class Retriever(Protocol):

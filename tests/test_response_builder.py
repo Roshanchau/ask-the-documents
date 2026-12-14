@@ -3,10 +3,10 @@
 import pytest
 from pydantic import ValidationError
 
-from app.domain import Chunk, LLMAnswer
-from app.messages import NOT_IN_DOCUMENTS
-from app.response_builder import build_response
-from app.schemas import AskResponse
+from app.domain.models import Chunk, LLMAnswer
+from app.pipeline.messages import NOT_IN_DOCUMENTS
+from app.pipeline.response_builder import build_response
+from app.api.schemas import AskResponse
 
 # The example response from the task brief (README.md, section 2), verbatim.
 BRIEF_EXAMPLE = {

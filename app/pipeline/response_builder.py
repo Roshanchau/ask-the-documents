@@ -6,9 +6,9 @@ own chunks, so they are always exact.
 
 from collections.abc import Sequence
 
-from app.domain import Chunk, LLMAnswer
-from app.messages import not_in_documents
-from app.schemas import MAX_SOURCES, AskResponse, Source
+from app.domain.models import Chunk, LLMAnswer
+from app.pipeline.messages import not_in_documents
+from app.api.schemas import MAX_SOURCES, AskResponse, Source
 
 
 def build_response(question: str, llm_answer: LLMAnswer, ranked_chunks: Sequence[Chunk]) -> AskResponse:

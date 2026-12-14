@@ -15,7 +15,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from app.schemas import AskResponse
+from app.api.schemas import AskResponse
 
 log = logging.getLogger(__name__)
 

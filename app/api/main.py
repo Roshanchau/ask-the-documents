@@ -5,10 +5,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request, Response
 
-from app.config import get_settings
-from app.container import Services, build_services
-from app.domain import AnswerGenerationError
-from app.schemas import AskRequest, AskResponse
+from app.config.settings import get_settings
+from app.bootstrap.container import Services, build_services
+from app.domain.models import AnswerGenerationError
+from app.api.schemas import AskRequest, AskResponse
 
 CACHE_HEADER = "X-Cache"
 log = logging.getLogger(__name__)

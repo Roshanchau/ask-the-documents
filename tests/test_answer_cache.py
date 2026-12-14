@@ -1,8 +1,8 @@
 import asyncio
 import sqlite3
 
-from app.answer_cache import AnswerCache
-from app.schemas import AskResponse
+from app.cache.answer_cache import AnswerCache
+from app.api.schemas import AskResponse
 
 RESPONSE = AskResponse(answer="25 NIS.", answerable=True, sources=[])
 

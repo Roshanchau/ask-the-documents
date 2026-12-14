@@ -1,5 +1,5 @@
-from app.domain import Chunk
-from app.prompt import SYSTEM_PROMPT, build_messages
+from app.domain.models import Chunk
+from app.llm.prompt import SYSTEM_PROMPT, build_messages
 
 CHUNKS = [
     Chunk(id="a-1", document="a.md", heading_path=("A", "S1"), body="First body"),

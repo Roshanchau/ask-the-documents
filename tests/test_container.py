@@ -1,6 +1,6 @@
 import pytest
 
-from app.container import answers_fingerprint
+from app.bootstrap.container import answers_fingerprint
 
 BASE = {"corpus_key": "k", "llm_model": "m", "reasoning_effort": "low", "system_prompt": "p"}
 

@@ -1,7 +1,7 @@
 """The system prompt and the message layout sent to the LLM."""
 
 from collections.abc import Sequence
-from app.domain import Chunk
+from app.domain.models import Chunk
 
 SYSTEM_PROMPT = """You answer shoppers' questions for the Tavor Trail Gear help centre.
 

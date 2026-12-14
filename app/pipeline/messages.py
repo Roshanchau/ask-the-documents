@@ -1,6 +1,6 @@
 """Fixed user-facing messages, in the question's language."""
 
-from app.text_tokens import contains_hebrew
+from app.retrieval.text_tokens import contains_hebrew
 
 NOT_IN_DOCUMENTS = {
     "en": "The documents do not contain the answer to this question.",

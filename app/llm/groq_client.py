@@ -4,8 +4,8 @@ import groq
 from groq import AsyncGroq
 from pydantic import ValidationError
 
-from app.answer_format import RESPONSE_FORMAT
-from app.domain import AnswerGenerationError, LLMAnswer
+from app.llm.answer_format import RESPONSE_FORMAT
+from app.domain.models import AnswerGenerationError, LLMAnswer
 
 
 class GroqAnswerGenerator:

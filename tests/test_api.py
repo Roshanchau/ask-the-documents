@@ -1,11 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.answer_cache import AnswerCache
-from app.container import Services
-from app.domain import AnswerGenerationError
-from app.main import create_app
-from app.schemas import AskResponse
+from app.cache.answer_cache import AnswerCache
+from app.bootstrap.container import Services
+from app.domain.models import AnswerGenerationError
+from app.api.main import create_app
+from app.api.schemas import AskResponse
 
 RESULT = AskResponse(answer="25 NIS.", answerable=True,
                      sources=[{"document": "en_02_shipping_policy.md", "passage": "Costs 25 NIS."}])

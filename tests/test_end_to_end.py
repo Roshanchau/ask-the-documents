@@ -9,11 +9,11 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import Settings
-from app.container import build_services
-from app.domain import LLMAnswer
-from app.main import create_app
-from app.messages import NOT_IN_DOCUMENTS
+from app.config.settings import Settings
+from app.bootstrap.container import build_services
+from app.domain.models import LLMAnswer
+from app.api.main import create_app
+from app.pipeline.messages import NOT_IN_DOCUMENTS
 
 ROOT = Path(__file__).resolve().parent.parent
 _CHUNK = re.compile(r'<chunk id="([^"]+)">\n(.*?)\n</chunk>', re.S)

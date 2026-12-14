@@ -1,9 +1,9 @@
 """Question -> answer: retrieve, build the prompt, generate, build the response."""
 
-from app.interfaces import AnswerGenerator, Retriever
-from app.prompt import build_messages
-from app.response_builder import build_response
-from app.schemas import AskResponse
+from app.interfaces.protocols import AnswerGenerator, Retriever
+from app.llm.prompt import build_messages
+from app.pipeline.response_builder import build_response
+from app.api.schemas import AskResponse
 
 
 class QAPipeline:

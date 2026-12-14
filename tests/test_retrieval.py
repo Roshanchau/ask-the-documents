@@ -6,12 +6,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from app.bm25 import BM25
-from app.domain import Chunk
-from app.embeddings import E5Embedder
-from app.ingest import load_chunks
-from app.retrieval import HybridRetriever, reciprocal_rank_fusion
-from app.text_tokens import tokenize
+from app.retrieval.bm25 import BM25
+from app.domain.models import Chunk
+from app.embeddings.e5_embedder import E5Embedder
+from app.chunking.ingest import load_chunks
+from app.retrieval.hybrid import HybridRetriever, reciprocal_rank_fusion
+from app.retrieval.text_tokens import tokenize
 
 ROOT = Path(__file__).resolve().parent.parent
 

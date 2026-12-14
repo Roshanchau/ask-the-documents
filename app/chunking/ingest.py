@@ -11,7 +11,7 @@ import hashlib
 import re
 from pathlib import Path
 
-from app.domain import HEADING_SEPARATOR, Chunk
+from app.domain.models import HEADING_SEPARATOR, Chunk
 
 MAX_SECTION_CHARS = 1200
 DISCLAIMER_MARKERS = ("fictional company", "חברה בדיונית")

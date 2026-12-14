@@ -1,7 +1,7 @@
 import pytest
 
-from app.bm25 import BM25
-from app.text_tokens import contains_hebrew, tokenize
+from app.retrieval.bm25 import BM25
+from app.retrieval.text_tokens import contains_hebrew, tokenize
 
 
 def test_english_is_lowercased_and_not_stripped():

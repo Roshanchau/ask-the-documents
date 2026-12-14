@@ -10,10 +10,10 @@ from collections.abc import Sequence
 
 import numpy as np
 
-from app.bm25 import BM25
-from app.domain import Chunk
-from app.interfaces import Embedder
-from app.text_tokens import contains_hebrew, tokenize
+from app.retrieval.bm25 import BM25
+from app.domain.models import Chunk
+from app.interfaces.protocols import Embedder
+from app.retrieval.text_tokens import contains_hebrew, tokenize
 
 
 class HybridRetriever:

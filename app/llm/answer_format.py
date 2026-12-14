@@ -3,7 +3,7 @@
 The wrapper follows the OpenAI-compatible `response_format` shape that Groq uses.
 """
 
-from app.domain import LLMAnswer
+from app.domain.models import LLMAnswer
 
 RESPONSE_FORMAT = {
     "type": "json_schema",

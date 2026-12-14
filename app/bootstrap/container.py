@@ -6,18 +6,18 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from app.answer_cache import AnswerCache, fingerprint
-from app.answer_format import RESPONSE_FORMAT
-from app.config import Settings
-from app.domain import Chunk
-from app.embeddings import E5Embedder
-from app.ingest import load_chunks
-from app.interfaces import AnswerGenerator, Embedder, QuestionAnswerer
-from app.llm import GroqAnswerGenerator
-from app.pipeline import QAPipeline
-from app.prompt import SYSTEM_PROMPT
-from app.retrieval import HybridRetriever
-from app.vector_cache import VectorCache
+from app.cache.answer_cache import AnswerCache, fingerprint
+from app.llm.answer_format import RESPONSE_FORMAT
+from app.config.settings import Settings
+from app.domain.models import Chunk
+from app.embeddings.e5_embedder import E5Embedder
+from app.chunking.ingest import load_chunks
+from app.interfaces.protocols import AnswerGenerator, Embedder, QuestionAnswerer
+from app.llm.groq_client import GroqAnswerGenerator
+from app.pipeline.qa_pipeline import QAPipeline
+from app.llm.prompt import SYSTEM_PROMPT
+from app.retrieval.hybrid import HybridRetriever
+from app.embeddings.vector_cache import VectorCache
 
 RETRIEVAL_TOP_K = 8
 

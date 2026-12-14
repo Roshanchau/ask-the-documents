@@ -1,7 +1,7 @@
 import asyncio
 
-from app.domain import Chunk, LLMAnswer
-from app.pipeline import QAPipeline
+from app.domain.models import Chunk, LLMAnswer
+from app.pipeline.qa_pipeline import QAPipeline
 
 
 class FakeRetriever:

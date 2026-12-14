@@ -7,8 +7,9 @@ from dataclasses import dataclass
 import numpy as np
 
 from app.answer_cache import AnswerCache, fingerprint
+from app.answer_format import RESPONSE_FORMAT
 from app.config import Settings
-from app.domain import Chunk, LLMAnswer
+from app.domain import Chunk
 from app.embeddings import E5Embedder
 from app.ingest import load_chunks
 from app.interfaces import AnswerGenerator, Embedder, QuestionAnswerer
@@ -51,13 +52,13 @@ async def build_services(settings: Settings, generator: AnswerGenerator | None =
 def answers_fingerprint(
     corpus_key: str, llm_model: str, reasoning_effort: str, system_prompt: str = SYSTEM_PROMPT
 ) -> str:
-    """Changes whenever documents, embedding model, LLM, reasoning effort, prompt or schema change."""
+    """Changes whenever documents, embedding model, LLM, reasoning effort, prompt or answer format change."""
     return fingerprint(
         documents_and_embeddings=corpus_key,  # chunk text + embedding model + dimension
         llm_model=llm_model,
         reasoning_effort=reasoning_effort,
         system_prompt=system_prompt,
-        answer_schema=json.dumps(LLMAnswer.model_json_schema(), sort_keys=True),
+        answer_format=json.dumps(RESPONSE_FORMAT, sort_keys=True),  # exactly what the LLM is sent
     )
 
 

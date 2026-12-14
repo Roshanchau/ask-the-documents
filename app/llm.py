@@ -4,16 +4,8 @@ import groq
 from groq import AsyncGroq
 from pydantic import ValidationError
 
+from app.answer_format import RESPONSE_FORMAT
 from app.domain import AnswerGenerationError, LLMAnswer
-
-_RESPONSE_FORMAT = {
-    "type": "json_schema",
-    "json_schema": {
-        "name": "answer",
-        "strict": True,  # the model can only emit JSON that matches the schema
-        "schema": LLMAnswer.model_json_schema(),
-    },
-}
 
 
 class GroqAnswerGenerator:
@@ -40,7 +32,7 @@ class GroqAnswerGenerator:
             response = await self._client.chat.completions.create(
                 model=self._model,
                 messages=messages,
-                response_format=_RESPONSE_FORMAT,
+                response_format=RESPONSE_FORMAT,
                 reasoning_effort=self._reasoning_effort,
             )
         except groq.APIError as exc:  # status errors, timeouts, connection errors

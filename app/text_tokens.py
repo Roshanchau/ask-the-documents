@@ -3,7 +3,10 @@
 import re
 
 _WORD = re.compile(r"\w+")
-_HEBREW = re.compile(r"[֐-׿]")
+_HEBREW = re.compile(r"[\u0590-\u05FF]")
+# Niqqud and cantillation marks. Hebrew punctuation that separates words is kept:
+# maqaf U+05BE, paseq U+05C0, sof pasuq U+05C3, nun hafukha U+05C6.
+_HEBREW_MARKS = re.compile(r"[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]")
 
 # Hebrew attaches prepositions/articles to the next word: ו (and), ה (the), ב (in),
 # כ (as), ל (to), מ (from), ש (that), plus common combinations. Longest first.
@@ -22,7 +25,7 @@ def tokenize(text: str) -> list[str]:
     Both forms are kept, so an exact match is never lost by over-stripping.
     """
     tokens: list[str] = []
-    for word in _WORD.findall(text.lower()):
+    for word in _WORD.findall(_HEBREW_MARKS.sub("", text).lower()):
         tokens.append(word)
         if contains_hebrew(word):
             stem = _strip_prefix(word)

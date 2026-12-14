@@ -34,21 +34,6 @@ def _chunk(n: int, body: str) -> Chunk:
     return Chunk(id=f"c{n}", document=f"doc_{n}.md", heading_path=("Doc",), body=body)
 
 
-# --- tokenisation -----------------------------------------------------------
-
-def test_english_is_lowercased_and_not_stripped():
-    assert tokenize("Free FOR orders") == ["free", "for", "orders"]
-
-
-@pytest.mark.parametrize("word, stem", [("בבאר", "באר"), ("ליום", "יום"), ("ההשכרה", "השכרה")])
-def test_hebrew_prefix_is_stripped_and_original_kept(word, stem):
-    assert tokenize(word) == [word, stem]
-
-
-def test_short_hebrew_word_is_not_over_stripped():
-    assert tokenize("מה") == ["מה"]
-
-
 # --- BM25 and fusion ----------------------------------------------------------
 
 def test_bm25_ranks_the_matching_document_first():

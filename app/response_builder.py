@@ -1,34 +1,35 @@
 """Map the LLM's output onto the /ask response contract.
 
-The LLM only picks passage numbers; document names and passage text come from
-our own chunks, so they are always exact.
+The LLM only picks chunk ids; document names and passage text come from our
+own chunks, so they are always exact.
 """
 
 from collections.abc import Sequence
 
 from app.domain import Chunk, LLMAnswer
+from app.messages import not_in_documents
 from app.schemas import MAX_SOURCES, AskResponse, Source
 
 
-def build_response(llm_answer: LLMAnswer, ranked_chunks: Sequence[Chunk]) -> AskResponse:
-    """ranked_chunks: the passages shown to the LLM, best first, numbered from 1."""
+def build_response(question: str, llm_answer: LLMAnswer, ranked_chunks: Sequence[Chunk]) -> AskResponse:
+    """ranked_chunks: the chunks shown to the LLM, best first."""
     if not llm_answer.answerable:
-        # Nothing was used to answer, so no sources are claimed.
-        return AskResponse(answer=llm_answer.answer, answerable=False, sources=[])
+        answer = llm_answer.answer.strip() or not_in_documents(question)
+        return AskResponse(answer=answer, answerable=False, sources=[])
 
-    used = _cited_chunks(llm_answer.used_passages, ranked_chunks)
-    if not used:
-        # Answered but cited nothing valid: fall back to what it was shown.
-        used = list(ranked_chunks)
+    cited = _cited_in_rank_order(llm_answer.used_chunk_ids, ranked_chunks)
+    if not cited:
+        # An answer that cites nothing we retrieved is unsupported: don't return it.
+        return AskResponse(answer=not_in_documents(question), answerable=False, sources=[])
 
     return AskResponse(
         answer=llm_answer.answer,
         answerable=True,
-        sources=[Source(document=c.document, passage=c.text) for c in used[:MAX_SOURCES]],
+        sources=[Source(document=c.document, passage=c.text) for c in cited[:MAX_SOURCES]],
     )
 
 
-def _cited_chunks(numbers: Sequence[int], ranked_chunks: Sequence[Chunk]) -> list[Chunk]:
-    """Valid citations, de-duplicated, in retrieval rank order (best first)."""
-    valid = {n for n in numbers if 1 <= n <= len(ranked_chunks)}
-    return [ranked_chunks[n - 1] for n in sorted(valid)]
+def _cited_in_rank_order(chunk_ids: Sequence[str], ranked_chunks: Sequence[Chunk]) -> list[Chunk]:
+    """Ids that were not retrieved are discarded; order and de-duplication follow the ranking."""
+    cited = set(chunk_ids)
+    return [c for c in ranked_chunks if c.id in cited]

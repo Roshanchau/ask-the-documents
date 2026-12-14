@@ -27,6 +27,6 @@ class LLMAnswer(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
+    answerable: bool           # decided first: the schema fixes the generation order
     answer: str
-    answerable: bool
-    used_passages: list[int]  # 1-based numbers of the passages the answer relies on
+    used_chunk_ids: list[str]  # ids of the <chunk> elements the answer relies on

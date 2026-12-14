@@ -5,7 +5,13 @@ from typing import Protocol
 
 import numpy as np
 
-from app.domain import LLMAnswer
+from app.domain import Chunk, LLMAnswer
+
+
+class Retriever(Protocol):
+    """Returns the chunks most relevant to the question, best first."""
+
+    async def retrieve(self, question: str) -> list[Chunk]: ...
 
 
 class Embedder(Protocol):

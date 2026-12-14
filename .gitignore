@@ -12,3 +12,6 @@ venv/
 .claude/
 skills-lock.json
 .DS_Store
+
+# Downloaded models and cached vectors
+.cache/

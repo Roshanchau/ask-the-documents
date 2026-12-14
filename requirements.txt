@@ -1,2 +1,5 @@
-fastapi>=0.110
-uvicorn>=0.29
+fastapi==0.168.0
+uvicorn==0.56.0
+pydantic-settings==2.16.4
+fastembed==0.9.1
+groq==1.7.0

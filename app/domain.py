@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass
 
+from pydantic import BaseModel, ConfigDict
+
 HEADING_SEPARATOR = " > "
 
 
@@ -18,3 +20,13 @@ class Chunk:
     def text(self) -> str:
         """Heading path + body: what gets embedded and returned as the passage."""
         return f"{HEADING_SEPARATOR.join(self.heading_path)}\n\n{self.body}"
+
+
+class LLMAnswer(BaseModel):
+    """What the LLM must return. Its JSON schema is sent to the LLM as a strict output format."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    answer: str
+    answerable: bool
+    used_passages: list[int]  # 1-based numbers of the passages the answer relies on

@@ -1,23 +1,8 @@
 """FastAPI entry point: one endpoint, POST /ask."""
 
 from fastapi import FastAPI
-from pydantic import BaseModel, Field
 
-
-class AskRequest(BaseModel):
-    question: str = Field(min_length=1)
-
-
-class Source(BaseModel):
-    document: str  # file name, e.g. "en_02_shipping_policy.md"
-    passage: str   # text of the chunk that was used
-
-
-class AskResponse(BaseModel):
-    answer: str
-    answerable: bool
-    sources: list[Source] = Field(default_factory=list, max_length=5)
-
+from app.schemas import AskRequest, AskResponse
 
 app = FastAPI(title="Ask the Documents")
 

@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     llm_reasoning_effort: Literal["low", "medium", "high"] = "low"
     llm_timeout_seconds: float = Field(default=30.0, gt=0)
     llm_max_retries: int = Field(default=3, ge=0)
+    llm_output_retries: int = Field(default=2, ge=0)  # re-ask on unparseable output
 
     @field_validator("documents_dir", "model_cache_dir", "vector_cache_dir", "answer_cache_path")
     @classmethod

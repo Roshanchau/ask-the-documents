@@ -30,23 +30,31 @@ class Services:
 
 async def build_services(settings: Settings, generator: AnswerGenerator | None = None) -> Services:
     """`generator` lets tests replace the LLM; by default Groq is used."""
+    retriever, corpus_key = await build_retrieval(settings)
+    answerer = QAPipeline(retriever, generator or build_groq_generator(settings))
+    answers_key = answers_fingerprint(corpus_key, settings.llm_model, settings.llm_reasoning_effort)
+    return Services(answerer, AnswerCache(settings.answer_cache_path, answers_key))
+
+
+async def build_retrieval(settings: Settings) -> tuple[HybridRetriever, str]:
+    """The retriever, plus a key identifying the documents and embedding model."""
     chunks = load_chunks(settings.documents_dir)
     if not chunks:
         raise RuntimeError(f"No .md documents found in {settings.documents_dir}")
-
     embedder = E5Embedder(settings.embedding_model, settings.embedding_dim, settings.model_cache_dir)
     vectors, corpus_key = await _load_or_embed(chunks, embedder, VectorCache(settings.vector_cache_dir))
-    generator = generator or GroqAnswerGenerator(
+    return HybridRetriever(chunks, vectors, embedder, top_k=RETRIEVAL_TOP_K), corpus_key
+
+
+def build_groq_generator(settings: Settings) -> GroqAnswerGenerator:
+    return GroqAnswerGenerator(
         api_key=settings.groq_api_key.get_secret_value(),
         model=settings.llm_model,
         reasoning_effort=settings.llm_reasoning_effort,
         timeout_seconds=settings.llm_timeout_seconds,
         max_retries=settings.llm_max_retries,
+        output_retries=settings.llm_output_retries,
     )
-    answerer = QAPipeline(HybridRetriever(chunks, vectors, embedder, top_k=RETRIEVAL_TOP_K), generator)
-
-    answers_key = answers_fingerprint(corpus_key, settings.llm_model, settings.llm_reasoning_effort)
-    return Services(answerer, AnswerCache(settings.answer_cache_path, answers_key))
 
 
 def answers_fingerprint(
